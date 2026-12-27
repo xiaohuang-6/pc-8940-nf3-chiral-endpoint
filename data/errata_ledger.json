@@ -1,0 +1,178 @@
+{
+  "problem": "PC-008940",
+  "audit_note": "All findings were verified verbatim against opened open-access arXiv e-print LaTeX/ancillary sources. No arXiv tarballs or .tex files are redistributed.",
+  "errata": [
+    {
+      "id": "E1",
+      "severity": "major",
+      "arxiv": "2201.07909",
+      "file": "chiralRG.tex",
+      "line": 149,
+      "category": "equation_power_counting",
+      "verbatim_excerpt": "171\\bar{g}_{1,k}^2+36\\bar{g}_{1,k}\\bar{g}_{2,k}+8\\bar{g}_{2,k})",
+      "correction": "Replace 8*g2 with 8*g2^2; all 5-propagator marginal 6-point loop diagrams obey sum(valency-2)=6 (a^2*g2^2 has degree 6, a^2*g2 has degree 4). Combined with E2, shifts Table I Row 4 Newton fixed point from max_diff=3.05e-3 to 1.35e-4."
+    },
+    {
+      "id": "E2",
+      "severity": "major",
+      "arxiv": "2201.07909",
+      "file": "chiralRG.tex",
+      "line": 153,
+      "category": "equation_power_counting",
+      "verbatim_excerpt": "9\\bar{g}_{1,k}^2+2\\bar{g}_{2,k})",
+      "correction": "Replace 2*g2 with 2*g2^2 in beta_{a2}; vertex counting requires a^2*g2^2 (degree 6), not a^2*g2 (degree 4)."
+    },
+    {
+      "id": "E3",
+      "severity": "major",
+      "arxiv": "2401.06130",
+      "file": "chiral.tex",
+      "line": 421,
+      "category": "misquoted_bound",
+      "verbatim_excerpt": "m_\\pi^{\\rm crit} < 90~MeV in Ref. \\cite{Dini:2021hug}",
+      "correction": "arXiv:2111.12599 (Dini et al.) finds no first-order signal for 80 MeV <= m_pi <= 140 MeV (line 1081), giving m_pi^crit < 80 MeV; the 90 MeV figure (line 1094) is the expected continuum chiral phase transition temperature T_c < 90 MeV, not m_pi^crit."
+    },
+    {
+      "id": "E4",
+      "severity": "moderate",
+      "arxiv": "2401.06130",
+      "file": "chiral.tex",
+      "line": 415,
+      "category": "overstatement_missing_qualifier",
+      "verbatim_excerpt": "In contrast, {\\it no} simulation of lattice QCD has ever [found evidence of a first order transition]",
+      "correction": "Missing essential qualifier ('with improved HISQ/chiral actions or in the continuum limit'): explicit finite-spacing first-order transitions and double-peaked histograms were directly observed on coarse N_t=4,6 standard staggered, p4, and N_t=4..12 Wilson-clover lattices (e.g., hep-lat/0107020, 1411.7461, 2001.04398, 2107.12739)."
+    },
+    {
+      "id": "E5",
+      "severity": "moderate",
+      "arxiv": "2401.06130",
+      "file": "chiral.tex",
+      "line": 420,
+      "category": "misquoted_bound",
+      "verbatim_excerpt": "m_\\pi^{\\rm crit} < 100~MeV in Ref. \\cite{Kuramashi:2020meg}",
+      "correction": "arXiv:2001.04398 (Kuramashi et al.) conservatively quotes m_{PS,E} <= 110 MeV (lines 79 and 753), not < 100 MeV."
+    },
+    {
+      "id": "E6",
+      "severity": "moderate",
+      "arxiv": "2001.04398",
+      "file": "cepnf3_NT12.tex",
+      "line": 434,
+      "category": "digit_transposition",
+      "verbatim_excerpt": "K_{\\rm E}=-1.369",
+      "correction": "Transposed digits in prose; excess kurtosis K_E = B_4^* - 3 = 1.6036 - 3 = -1.3964 (Hasenbusch 2010), correctly written as K_E = -1.396 in Table tab:CEP caption (line 448)."
+    },
+    {
+      "id": "E7",
+      "severity": "moderate",
+      "arxiv": "1411.7461",
+      "file": "cepnf3clv.tex",
+      "line": 403,
+      "category": "dimensional_inversion",
+      "verbatim_excerpt": "We have used the value \\sqrt{t_0}=1.347(30)~GeV",
+      "correction": "Dimensionally inverted: sqrt(t_0) has units of length (GeV^{-1}). Should read 1/sqrt(t_0) = 1.347(30) GeV, matching the abstract (line 78)."
+    },
+    {
+      "id": "E8",
+      "severity": "moderate",
+      "arxiv": "2512.15418",
+      "file": "am-at-fit-coeffs-polynomial-table.tex",
+      "line": 6,
+      "category": "error_underestimation_rescaling",
+      "verbatim_excerpt": "N_f=4 NLO+NNLO: F_2 = -0.749(8), F_3 = 6.81(4), chi2 = 0.0578, dof = 1",
+      "correction": "Parameter uncertainties are rescaled downward by sqrt(chi2/dof) = 0.2404 (default gnuplot convention), shrinking covariance-matrix errors by 4.16x: exact WLS covariance errors are F_2 = -0.749(32) and F_3 = 6.81(17)."
+    },
+    {
+      "id": "E9",
+      "severity": "moderate",
+      "arxiv": "2001.04398",
+      "file": "cepnf3_NT12.tex",
+      "line": 476,
+      "category": "asymptotic_correction_breakdown",
+      "verbatim_excerpt": "N_t=12: B = -7.4(2.3), chi2/dof = 1.20",
+      "correction": "At the minimum fitted volume N_s = 24, |B| N_s^{y_t - y_h} = 7.4 * 24^{-0.8946} = 0.431 (43.1% multiplicative correction to K), indicating asymptotic breakdown of the leading correction ansatz (requiring N_s >= 122 for <=10% correction if B=-7.4 holds)."
+    },
+    {
+      "id": "E10",
+      "severity": "minor",
+      "arxiv": "1701.03548",
+      "file": "hisq3f.tex",
+      "line": 888,
+      "category": "sign_flip",
+      "verbatim_excerpt": "We thus have fixed \\gamma_{eff} to 1/\\delta-1 in the following analysis.",
+      "correction": "Sign flip relative to line 889 immediately following, which fits T^2/chi_{q,disc} ~ b (m_q - m_q^c)^{-1/delta + 1} with positive exponent 1 - 1/delta = 2(2 - eta)/(d + 2 - eta) = 0.79123."
+    },
+    {
+      "id": "E11",
+      "severity": "minor",
+      "arxiv": "1701.03548",
+      "file": "hisq3f.tex",
+      "line": 854,
+      "category": "missing_word_inverse",
+      "verbatim_excerpt": "fits to the peak heights of disconnected chiral susceptibilities with an ansatz of b(m_q-m_q^c)^{\\gamma_{eff}}",
+      "correction": "Missing 'inverse': Fig. fig:mc plots T^2/chi_{q,disc} (inverse peak height), which vanishes as (m_q - m_q^c)^{+gamma_eff} with gamma_eff ~ +0.78(6)."
+    },
+    {
+      "id": "E12",
+      "severity": "minor",
+      "arxiv": "1701.03548",
+      "file": "hisq3f.tex",
+      "line": 169,
+      "category": "trajectory_conflation",
+      "verbatim_excerpt": "Ref. \\cite{Endrodi:2007gc} suggests that m_\\pi^c is around 50 MeV.",
+      "correction": "arXiv:0710.0998 (Endrodi et al.) gives upper bounds m_0/m_phys <= 0.07 (N_t=4) and <= 0.12 (N_t=6) along a (2+1)-flavor nearly-physical m_l/m_s trajectory, not directly on the N_f=3 degenerate axis (as distinguished in arXiv:2609.21907 line 2738)."
+    },
+    {
+      "id": "E13",
+      "severity": "minor",
+      "arxiv": "1411.7461",
+      "file": "cepnf3clv.tex",
+      "line": 413,
+      "category": "rounding_inconsistency",
+      "verbatim_excerpt": "m_{PS,E}/m_{PS}^{phys,sym} = 0.738(17)(34)(17) vs abstract line 79: 0.739(17)(34)(17)",
+      "correction": "Exact ratio 0.2254 / 0.305 = 0.73902 agrees with the abstract (0.739), not Sec. IV (0.738)."
+    },
+    {
+      "id": "E14",
+      "severity": "minor",
+      "arxiv": "2512.15418",
+      "file": "anc/data_mui0.dat",
+      "line": 27,
+      "category": "undocumented_ancillary_update",
+      "verbatim_excerpt": "Nf=6, Nt=8: amc=0.01200000(0.00150000) vs 2107.12739/anc/staggered.dat L21: 0.01250000(0.00250000)",
+      "correction": "data_mui0.dat also adds undocumented Nf=4.0 (0.0018(3)) and Nf=4.4 (0.0032(5)) N_t=8 rows not present in 2107.12739/anc/staggered.dat or cited in 2512.15418 prose; minor archival provenance discrepancy."
+    }
+  ],
+  "verified_consistent_audits": [
+    {
+      "id": "OK1",
+      "arxiv": "hep-lat/0107020",
+      "summary": "Karsch-Laermann-Schmidt (2001) B_4 = 1.604 matches Hasenbusch (2010) 1.6036(1) to 0.0004 (within 2001 precision)."
+    },
+    {
+      "id": "OK2",
+      "arxiv": "1004.4486",
+      "summary": "Hasenbusch (2010) U_4^* = 1.6036(1), nu = 0.63002(10), eta = 0.03627(10), omega = 0.832(6) yield exact y_t - y_h = -0.89461."
+    },
+    {
+      "id": "OK3",
+      "arxiv": "2001.04398",
+      "summary": "Table tab:lattice (N_t=4..12) satisfies (sqrt(t0)*m_PS,E)/(sqrt(t0)*T_E) = m_PS,E/T_E within 0.14 sigma on all 5 rows, and matches 2107.12739/anc/wilson.dat as (m_PS,E/T_E)/N_t to rounding."
+    },
+    {
+      "id": "OK4",
+      "arxiv": "2107.12739",
+      "summary": "fit_outcome.tex reproduces staggered.dat N_t=4 beta_tric = 5.25747 (chi2/dof=0.402) and wilson.dat N_t=8..12 LO aT_tric = 0.04071 (chi2/dof=0.719); a*m_PS ~ N_t^{-1} rejected with chi2/dof > 100."
+    },
+    {
+      "id": "OK5",
+      "arxiv": "2606.28086",
+      "summary": "Unbiased stochastic U-statistic estimator for M^4 uses C(10,4) distinct Z_2 noise vectors (exact zero reuse bias); fixed-a T-scan caveat accurately disclosed."
+    },
+    {
+      "id": "OK6",
+      "arxiv": "2609.21907",
+      "summary": "Ding (2026) review accurately reports Wilson-clover upper bounds (170, 110 MeV), HISQ N_t=6,8 (<=50, <80 MeV), MDWF (3.5-3.7 MeV MSbar 2 GeV), and Endrodi 2007 (2+1f trajectory caveat)."
+    }
+  ]
+}

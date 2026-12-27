@@ -1,0 +1,14 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Xiao Huang (Duke University, ORCID https://orcid.org/0000-0002-8680-7029)
+
+All prose, mathematical derivations, verification summaries, tables, and JSON data
+outputs in this repository (including README.md, proof.md, log.md, check_output.txt,
+data/*.json, and trace/events.jsonl) are licensed under the Creative Commons
+Attribution 4.0 International License:
+
+    https://creativecommons.org/licenses/by/4.0/legalcode
+
+Source code files (src/*, verify.sh) are licensed under the Apache License,
+Version 2.0 (see LICENSE). No arXiv e-print tarballs or third-party LaTeX
+source files are redistributed in this repository.

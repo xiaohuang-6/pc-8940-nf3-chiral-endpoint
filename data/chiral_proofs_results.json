@@ -1,0 +1,72 @@
+{
+  "problem": "PC-008940",
+  "theorem_1_ising_binder_mixing": {
+    "bimodal_B4_min_at_half": 1,
+    "bimodal_B4_p": "(-3*p**2 + 3*p - 1)/(p*(p - 1))",
+    "bimodal_d2B4_dp2_at_half": 32,
+    "crossing_K_O1": "Br*K_Er*(L1**(1/nu)/L2**rho - L2**(1/nu)/L1**rho)/(L1**(1/nu) - L2**(1/nu))",
+    "crossing_db_L_exponent": "-(1/nu + rho) = -y_h",
+    "crossing_db_O1": "-Br*K_Er*(-1/L2**rho + L1**(-rho))/(A*(L1**(1/nu) - L2**(1/nu)))",
+    "gamma_over_nu": "2 - eta",
+    "hyperscaling_identities_verified": true,
+    "mixing_O1_factor": "(a4 - 2*a2) * L^{y_t - y_h}",
+    "mixing_crossover_h_star_B_exponent": "-nu*(d - eta + 2)/(nu*(d - eta + 2) - 2)",
+    "mixing_z_exponent_1_minus_1_over_betadelta": "(nu*(d - eta + 2) - 2)/(nu*(d - eta + 2))",
+    "one_minus_inv_delta": "2*(2 - eta)/(d - eta + 2)",
+    "y_h": "d/2 - eta/2 + 1",
+    "y_t": "1/nu",
+    "y_t_minus_y_h": "(nu*(-d + eta - 2) + 2)/(2*nu)"
+  },
+  "theorem_2_tricritical_phi6": {
+    "V4_at_critical_endpoint": "12*u_n",
+    "delta_phi_1st": "sqrt(3)*sqrt(u_n)/sqrt(w)",
+    "gmor_am_pi_exponent": "4/5",
+    "h_c": "3*sqrt(30)*u_n**(5/2)/(125*w**(3/2))",
+    "log_corrections_note": "d = 3 is the upper critical dimension for tricritical phi^6, so multiplicative logarithms modify pure power laws near aT_tric.",
+    "phi_c": "sqrt(30)*sqrt(u_n)/(10*sqrt(w))",
+    "phi_sq_1st": "3*u_n/(4*w)",
+    "r_1st": "3*u_n**2/(16*w)",
+    "r_c": "9*u_n**2/(20*w)",
+    "r_c_over_r_1st": "12/5",
+    "rw_c1": "-b01/b10",
+    "rw_c2": "(-b01**2*b20 + b01*b10*b11 - b02*b10**2)/b10**3",
+    "tricritical_exponents": {
+      "beta_delta_over_phi": "5/2",
+      "beta_t": "1/4",
+      "delta_t": "5",
+      "phi_t": "1/2"
+    },
+    "upper_critical_dim_tricritical": 3
+  },
+  "theorem_3_pisarski_wilczek_thooft": {
+    "beta_u1_general": "8*N_f*u1r*u2r - eps*u1r + u1r**2*(2*N_f**2 + 8) + 6*u2r**2",
+    "beta_u2_general": "4*N_f*u2r**2 - eps*u2r + 12*u1r*u2r",
+    "disc_at_Nf2": -4608.0,
+    "disc_at_Nf3": -27648.0,
+    "fixed_point_discriminant_over_eps2": "13824 - 4608*N_f**2",
+    "heisenberg_u2_stability_eigenvalue": "eps*(2 - N_f**2)/(N_f**2 + 4)",
+    "heisenberg_unstable_at_Nf2_Nf3": true,
+    "nf_star_positive_roots": [
+      1.7320508075688772
+    ],
+    "thooft_nf3_h_cep": "c_p**3/(108*lam_p**2)",
+    "thooft_nf3_m2_1st": "c_p**2/(9*lam_p)",
+    "thooft_nf3_m2_cep": "c_p**2/(6*lam_p)",
+    "thooft_nf3_mpi_crit_scaling_with_c": "m_q^c ~ c^3 / lam^2 => m_pi^c ~ c^{3/2} / lam",
+    "thooft_nf3_phi_1st": "c_p/(3*lam_p)",
+    "thooft_nf3_phi_cep": "c_p/(6*lam_p)",
+    "wick_contractions_verified_Nf": [
+      2,
+      3
+    ]
+  },
+  "theorem_4_fejos_2201_audit": {
+    "O18_Wetterich_d3_exact_match": true,
+    "c_L_Litim_d3": "1/(6*pi**2)",
+    "k_g_norm": "1",
+    "k_l_norm": "1",
+    "printed_beta_a2_L153_bad_term": "2*a^2*g2 (degree 4 != 6; should be 2*a^2*g2^2)",
+    "printed_beta_lam1_L149_bad_term": "8*a^2*g2 (degree 4 != 6; should be 8*a^2*g2^2)",
+    "vertex_degree_rule_n_propagators": "sum(valency_i - 2) = 6 for all marginal 6-point diagrams"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "file_count": 18,
+  "files": {
+    "LICENSE": "a57a4d62150179adce51419b9a1f602fb0db8655d073cdc0b8d77ed1ca2a912b",
+    "LICENSE-PROSE": "42518a1d71f0335c3d0cbae702dcb2739903654d61e9c831d46aba49433853d5",
+    "README.md": "2a66b94982eab5d692eb96adfdae78b438f58cb1faf956c29530411f6bb94759",
+    "check_output.txt": "6ec65f48b479fb26c473c53642887bf338ca3791983427b15fb20c4ef03ab6a7",
+    "data/arb_columbia_certifications.json": "38c866e7c920f6ba534354e71fa37e1ab819e368935a8c3efeb61317d2381388",
+    "data/chiral_proofs_results.json": "05f08130e4494aab7e4a545802d470daef651aec8ced025953519dbcee860958",
+    "data/continuum_fss_results.json": "d0e5467d4b3fb84bd05dd26e3530f29a8cb7cac8f5f9291cda0f2ee1d4c2860e",
+    "data/errata_ledger.json": "d568df54335dc4ee664d7d219e646be3e4cf58c6fc2d70fbfd60fec4cf5c5fc7",
+    "log.md": "fdb8b20c5402592836cfb4a5dfe6996ddae2cc354412d234e360b3ad721931f3",
+    "proof.md": "cf33bf8166e8af159bdceadcd8a659a12cac872b82831512ecbb35e1d1f2cd63",
+    "src/arb_columbia_certify.py": "5e27fd035c993377eb677f5e5d637245cce9bf9737ca3305f3a25bb21e2b0c0e",
+    "src/chiral_endpoint_proofs.py": "d2ffe4d44ecfebabfb818d12cd06f693dfb677bf86f5dbeb2d6fdee6d0c7c764",
+    "src/continuum_fss_solver.cpp": "4751ce0a7a88b495800e2fe2ed6a6d36f664d8c219761d78acfd7dc11017bbe8",
+    "src/literature_audit.py": "d94d3aaf1afa21237163505d0e3fdc97a37d87aabca1a62bd8f03e8313d19ecf",
+    "src/make_manifest.py": "c2aa65ef23d2e1a653a84f552ea0aaeace676e72c3a8c6e53c81a9d088a43320",
+    "src/tamper_tests.py": "a17048a755e40fe469d8cefa22c906e12524fb399c056eb0549068f674e9166e",
+    "trace/events.jsonl": "3b0af113dcbb7626db83fb627a7440f986204b38417c616694fbdf356c7c9199",
+    "verify.sh": "809d27ec7a0988806cbf394e224aa6eb40c45c4aa1db8b4c7f80c986f0be70c2"
+  },
+  "problem": "PC-008940",
+  "repo": "xiaohuang-6/pc-8940-nf3-chiral-endpoint"
+}

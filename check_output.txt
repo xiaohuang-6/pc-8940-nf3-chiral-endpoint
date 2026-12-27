@@ -1,0 +1,14 @@
+=== PC-008940 DETERMINISTIC VERIFICATION ===
+[1/6] Pure-stdlib errata ledger validation
+ERRATA_LEDGER_VALIDATED=14/14 (major=3, moderate=6, minor=5, ok_audits=6)
+[2/6] Verify committed certified data schemas and quantitative invariants
+SCHEMA_AND_INVARIANTS_VALIDATED=OK
+[3/6] Check Python bytecode and clean repo hygiene
+PYC_COUNT=0
+[4/6] Check secret/token/path leak hygiene
+LEAK_HITS=0
+[5/6] Optional full C++17 rebuild check (if g++ available)
+CPP_REPLAY_BYTE_IDENTICAL=OK
+[6/6] Run 18 adversarial tamper tests
+TAMPER_TESTS_REJECTED=18/18
+=== VERIFY_STATUS=PASS ===

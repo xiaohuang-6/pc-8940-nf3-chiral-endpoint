@@ -1,0 +1,43 @@
+# PC-008940: Continuum endpoint mass of a first-order region in three-flavor QCD
+
+Partial-result direct-physics contribution advancing [PC-008940](https://openrsi.foundation/openrsi-physics/#commons/p/PC-008940) (`nuclear` / `hot-and-dense-qcd-matter`, `partially_resolved`, `E3`, `research_frontier`).
+
+No synthetic toy-script audit is performed, and no third-party arXiv tarballs or `.tex` source files are redistributed.
+
+## Summary of Certified Results
+
+1. **Exact SymPy Theorems (`src/chiral_endpoint_proofs.py` -> `data/chiral_proofs_results.json`):**
+   - **Theorem 1:** 3D Ising $Z_2$ hyperscaling ($1 - 1/\delta = 2(2-\eta)/(d+2-\eta)$, $\gamma/(\beta\delta) = 1 - 1/\delta$), exact bimodal Binder cumulant $B_4(p) = (-3p^2 + 3p - 1)/[p(p-1)]$ (unique minimum $1$ at $p = 1/2$, $B_4''(1/2) = 32$), KLS field-mixing $\mathcal{O}(L^{y_t - y_h})$ correction, and finite-size pairwise kurtosis crossing shifts ($\delta\beta_{\rm cross} \sim L^{-y_h}$, $K_{\rm cross} - K_E$).
+   - **Theorem 2:** Mean-field $\phi^6$ tricritical scaling ($\phi_c^2 = 3u_n/(10w)$, $r_c = 9u_n^2/(20w) = \frac{12}{5} r_{\rm 1st}$, $h_c = \frac{3\sqrt{30}}{125} u_n^{5/2}/w^{3/2}$, $V^{(4)}(\phi_c) = 12 u_n > 0$), GMOR map $(a m_\pi^c)^{4/5} \propto aT - aT_{\rm tric}$, $d_u^{\rm tric}=3$ logarithmic caveat, and Roberge-Weiss evenness of $m_c(\mu)$.
+   - **Theorem 3:** Explicit $N_f = 2, 3$ complex matrix Wick contractions deriving Pisarski-Wilczek 1-loop $d = 4 - \epsilon$ $U(N_f)_L \times U(N_f)_R$ $\beta$-functions identically, proving exact discriminant $\Delta/\epsilon^2 = 4608(3 - N_f^2)$ (critical $N_f^* = \sqrt{3}$; no real IR-stable FP for $N_f = 2, 3$), Heisenberg instability $\lambda_2$-eigenvalue $\epsilon(2 - N_f^2)/(N_f^2 + 4) < 0$, and cubic 't Hooft $N_f = 3$ scaling ($m_q^c \propto c^3/\lambda^2 \Rightarrow m_\pi^c \propto c^{3/2}/\lambda$).
+   - **Theorem 4:** Exact $O(18)$ Litim-regulated $d=3$ Wetterich LPA check matching Fejős (2022, `2201.07909`) uniquely to $c_L = 1/(6\pi^2)$, $k_g = k_l = 1$ across 5 monomial coefficients, plus loop-diagram vertex-degree proof catching two missing `^2` exponents (`E1`, `E2`).
+
+2. **80-Digit Outward-Rounded Arb Certifications (`src/arb_columbia_certify.py` -> `data/arb_columbia_certifications.json`):**
+   - Hasenbusch (`1004.4486`) & conformal bootstrap (`1603.04436`) 3D Ising constants ($K_E = -1.3964(1)$, $y_t - y_h = -0.89461(30)$ vs $-0.894476(11)$, $1 - 1/\delta = 0.79123(2)$).
+   - Exact reproductions and consistency audits of `1411.7461`, `2001.04398` (`tab:lattice`, `tab:continuum`, `wilson.dat`, and $|B| N_s^{y_t - y_h} = 0.431$ at $N_t = 12, N_s = 24$), `0808.1096` curvature conversion, `2107.12739`, `2512.15418` gnuplot downward error rescaling ($4.16\times$), `2606.28086` GMOR $\overline{\mathrm{MS}}(2\,\mathrm{GeV})$ calibration ($B_0^{\rm eff} \approx 2532\,\mathrm{MeV}$), and `2201.07909` Table I Row 4 Newton check ($22.6\times$ closer after fixing `E1`+`E2`).
+
+3. **Zero-Dependency ISO C++17 Multi-Action Continuum/FSS Engine (`src/continuum_fss_solver.cpp` -> `data/continuum_fss_results.json`):**
+   - Apples-to-apples Wilson-clover `wilson.dat` BIC comparison ($N_t = 8\text{--}12$: tricritical `H0_tric_LO` weight `81.0%`, $N_t^{\rm tric} = 24.56$, vs `H1_cont_Oa2` weight `0.15%`) and constrained $a_0 \ge 0$ Bayesian upper bounds convolved with $1/\sqrt{t_0} = 1.347(30)\,\mathrm{GeV}$.
+   - Standard staggered `2107.12739` / `2512.15418` fixed-$N_f$ and global $(N_f, aT)$ model comparisons, $d=3$ log-correction sensitivity, and $N_t = 4 \to 6, 8$ imaginary-$\mu$ sign inversion ($+3.1$ to $+4.0\sigma$ wider at $N_t = 4$; $-0.4$ to $-18.1\sigma$ narrower at $N_t = 6, 8$).
+   - Finite-volume 3D Ising kurtosis crossing-bias simulator (`B = -7.4` at $N_t = 12$ yields $-0.00974$ bias in $\beta_E$, $8.5\times$ larger RMS than retaining $B$) and MDWF susceptibility scaling power benchmark.
+   - 14-row cross-action synthesis table spanning standard/p4/stout/HISQ staggered, Wilson-clover, Möbius DWF, FRG, and SI-CJT LSM.
+
+4. **14 Verbatim Primary-Source Errata & 6 Consistent Audits (`data/errata_ledger.json`, `src/literature_audit.py`):**
+   - 3 major (`E1`, `E2` `2201.07909`; `E3` `2401.06130`), 6 moderate (`E4`–`E9`), and 5 minor (`E10`–`E14`).
+
+## Verification
+
+```bash
+./verify.sh
+```
+
+Verifies `ERRATA_LEDGER_VALIDATED=14/14`, schema/quantitative invariants, `PYC_COUNT=0`, `LEAK_HITS=0`, full C++17 rebuild and byte-identical replay (`CPP_REPLAY_BYTE_IDENTICAL=OK`), and `TAMPER_TESTS_REJECTED=18/18`.
+
+## Licensing
+
+- Source code (`src/*`, `verify.sh`): Apache-2.0 (`LICENSE`).
+- Prose, proofs, tables, and JSON artifacts: CC BY 4.0 (`LICENSE-PROSE`).
+
+## Contributor
+
+Xiao Huang | Duke University | [ORCID 0000-0002-8680-7029](https://orcid.org/0000-0002-8680-7029) | `xiaohuang-6` | solver
