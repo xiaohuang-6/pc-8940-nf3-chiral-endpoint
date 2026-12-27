@@ -73,6 +73,7 @@
       "delta_bic_poly_minus_tric6": -106.8569703,
       "interpretation_note": "All global surface models are strongly rejected (chi2/dof > 3); neither delta_bic nor f0_slope_Nf3 establishes finite-Nt termination."
     },
+    "mui_cutoff_inversion_note": "Sign reversal between Nt=4 and Nt=6,8 is already reported by arXiv:2512.15418 (results.tex L92-98) as mixing of cutoff and finite-density effects; this array adds matched-point z-score significance estimates only.",
     "mui_cutoff_inversion": [
       {"Nf": 4, "Nt": 4, "amc_mui0": 0.05505267, "amc_mui027": 0.05964202, "diff": 0.00458935, "err": 0.001156210545, "z_score": 3.969303012, "sign": "wider_at_mui"},
       {"Nf": 5, "Nt": 4, "amc_mui0": 0.08200116, "amc_mui027": 0.08716793, "diff": 0.00516677, "err": 0.001297971603, "z_score": 3.980649489, "sign": "wider_at_mui"},
@@ -98,8 +99,11 @@
       {"Nt": 20, "abs_B": 42.69514284, "corr_at_Ns_eq_4Nt": 0.8469307527, "Ns_for_10pct": 871.4432111, "aspect_for_10pct": 43.57216056, "Ns_for_20pct": 401.5573031}
     ],
     "crossing_bias_Nt12_B_minus7p4": {
-      "exact_pair_16_24_dbeta": 0.01120981343, "exact_pair_16_24_K": -0.3888232911,
-      "exact_pair_24_32_dbeta": 0.004438577488, "exact_pair_24_32_K": -0.6339029187,
+      "source_betaE_se": 0.004,
+      "source_retains_B_on_Ns_24_28_32": true,
+      "omit_B_bias_applies_to_2001_04398": false,
+      "exact_pair_16_24_dbeta": 0.01120981343, "exact_pair_16_24_sigma": 2.802453358, "exact_pair_16_24_K": -0.3888232911, "exact_pair_16_24_note": "Diagnostic only; arXiv:2001.04398 excludes Ns=16 and retains B.",
+      "exact_pair_24_32_dbeta": 0.004438577488, "exact_pair_24_32_sigma": 1.109644372, "exact_pair_24_32_K": -0.6339029187,
       "mc_trials": 4000,
       "omit_B_mean_bias_betaE": -0.00974033079, "omit_B_rms_betaE": 0.009770876537, "omit_B_ok": 4000,
       "include_B_mean_bias_betaE": -2.866678474e-05, "include_B_rms_betaE": 0.001144955332, "include_B_ok": 4000
@@ -123,7 +127,7 @@
     {"action": "Wilson-clover (Iwasaki)", "Nt": "8,10", "source": "1706.01178", "kind": "upper_bound_superseded", "mpi_c_MeV": "<170", "TE_MeV": "~134", "note": "Modified kurtosis fit with B correction"},
     {"action": "Wilson-clover (Iwasaki)", "Nt": "8,10,12", "source": "2001.04398", "kind": "upper_bound", "mpi_c_MeV": "<=110", "TE_MeV": "134(3)", "note": "m_PS,E/T_E <= 0.93; B=-7.4(2.3) at Nt=12"},
     {"action": "Standard staggered (tricritical)", "Nt": "4,6,8", "source": "2107.12739", "kind": "tricritical_zero", "mpi_c_MeV": "0 (conditional)", "TE_MeV": null, "note": "Nf_tric(Nt=4)=1.719(24), Nf_tric(Nt=6)=2.23(8); ansatz assumes m_c=0 at finite Nt"},
-    {"action": "Standard staggered (mu_i=0.27 pi T)", "Nt": "4,6,8", "source": "2512.15418", "kind": "tricritical_zero", "mpi_c_MeV": "0 (conditional)", "TE_MeV": null, "note": "Nf_tric: 1.54(15), 2.61(17), 3.2(5); ansatz assumes m_c=0 at finite Nt; cutoff inversion Nt=4 vs 6,8"},
+    {"action": "Standard staggered (mu_i=0.27 pi T)", "Nt": "4,6,8", "source": "2512.15418", "kind": "tricritical_zero", "mpi_c_MeV": "0 (conditional)", "TE_MeV": null, "note": "Nf_tric: 1.54(15), 2.61(17), 3.2(5); ansatz assumes m_c=0 at finite Nt; cutoff/density mixing reported in 2512.15418"},
     {"action": "Mobius DWF (fixed a=0.1361 fm)", "Nt": "6,8,12", "source": "2606.28086", "kind": "fixed_a_crossover", "mpi_c_MeV": "<=137 (m_q<=3.7 MeV MSbar 2 GeV)", "TE_MeV": "121(2) [at Nt=12]", "note": "Fixed-a T scan, not continuum limit; Ns>=64 needed"},
     {"action": "FRG quark-meson (continuum model)", "Nt": "cont", "source": "1712.07961 / 2401.06130", "kind": "model", "mpi_c_MeV": "~17 (MFT: 86-150)", "TE_MeV": null, "note": "Meson fluctuations suppress m_pi^c by 5-9x vs MFT"},
     {"action": "SI-CJT linear sigma model", "Nt": "cont", "source": "2508.02257", "kind": "model", "mpi_c_MeV": "~52.4", "TE_MeV": "~51.7", "note": "m_s^tri/m_s^phys = 0.175; preserves NG theorem & WTIs"}

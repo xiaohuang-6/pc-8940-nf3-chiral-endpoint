@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schema/invariant validator (--validate-only) and 24 adversarial tamper tests for PC-008940."""
+"""Schema/invariant validator (--validate-only) and 28 adversarial tamper tests for PC-008940."""
 import copy
 import json
 import math
@@ -110,6 +110,10 @@ def validate(proofs, arb_c, fss, err, proof_md, readme_md):
     assert fss["staggered_tricritical"]["global_mui0_2512_upd"]["poly_6p"]["physical_pos_slope_Nf3"] is False
 
     cb = fss["fss_binder_diagnostics"]["crossing_bias_Nt12_B_minus7p4"]
+    assert cb["source_retains_B_on_Ns_24_28_32"] is True
+    assert cb["omit_B_bias_applies_to_2001_04398"] is False
+    assert 1.0 < cb["exact_pair_24_32_sigma"] < 1.2
+    assert 2.7 < cb["exact_pair_16_24_sigma"] < 2.9
     assert abs(cb["omit_B_mean_bias_betaE"]) > 0.008
     assert cb["omit_B_rms_betaE"] > 5.0 * cb["include_B_rms_betaE"]
     assert cb["exact_pair_16_24_dbeta"] > 0.01
@@ -117,12 +121,17 @@ def validate(proofs, arb_c, fss, err, proof_md, readme_md):
     assert len(fss["cross_action_compilation"]) == 14
 
     assert err["problem"] == "PC-008940"
-    assert len(err["errata"]) == 14
+    assert len(err["errata"]) == 13
+    assert all(e["id"] != "E9" for e in err["errata"]), "E9 must not appear as active erratum"
     assert len(err["verified_consistent_audits"]) == 6
     assert sum(1 for e in err["errata"] if e["severity"] == "major") == 3
 
-    # Documentation regression guards (Rev. 1, comment 8117158904)
-    for tok in ("27.708", "838.137", "91.102", "0.021(98)", "112.5", "236.3", "146.1"):
+    # Documentation regression guards (Rev. 1 comment 8117158904 & Rev. 2 comment 8121792338)
+    for tok in (
+        "27.708", "838.137", "91.102", "0.021(98)", "112.5", "236.3", "146.1",
+        "hep-ph/9311350", "Gavin, Gocksch", "results.tex", "already reported by",
+        "N_s = 24, 28, 32", "1.11",
+    ):
         assert tok in proof_md, f"proof.md missing required audit token {tok}"
     for forbidden in (
         "favor vanishing $m_c$",
@@ -134,6 +143,12 @@ def validate(proofs, arb_c, fss, err, proof_md, readme_md):
         "1.99\\,\\mathrm{MeV}",
         "4.67\\,\\mathrm{MeV}",
         "16.85\\,\\mathrm{MeV}",
+        "threatens the Wilson-clover",
+        "14 verbatim primary-source errata",
+        "14 verbatim errata",
+        "`E1`–`E14`",
+        "`E4`–`E9`",
+        "2.8` times the quoted",
     ):
         assert forbidden not in proof_md, f"proof.md contains withdrawn overclaim: {forbidden}"
         assert forbidden not in readme_md, f"README.md contains withdrawn overclaim: {forbidden}"
@@ -170,6 +185,10 @@ def tamper_cases(proofs, arb_c, fss, err, proof_md, readme_md):
         ("T22_global_poly_2512_rej_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["staggered_tricritical"]["global_mui0_2512_upd"]["poly_6p"].__setitem__("strongly_rejected", False)), err, proof_md, readme_md)),
         ("T23_proof_md_missing_Nt6_12_tric_LO", lambda: validate(proofs, arb_c, fss, err, proof_md.replace("27.708", "0.000"), readme_md)),
         ("T24_proof_md_overclaim_reintroduced", lambda: validate(proofs, arb_c, fss, err, proof_md + "\nWilson-clover sequences favor vanishing $m_c$.\n", readme_md)),
+        ("T25_E9_reinstated", lambda: validate(proofs, arb_c, fss, mutate(err, lambda d: d["errata"].append({"id": "E9", "severity": "moderate", "arxiv": "2001.04398", "file": "cepnf3_NT12.tex", "line": 476, "category": "x", "verbatim_excerpt": "x" * 10, "correction": "x" * 20})), proof_md, readme_md)),
+        ("T26_2001_omit_B_bias_misapplied", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["fss_binder_diagnostics"]["crossing_bias_Nt12_B_minus7p4"].__setitem__("omit_B_bias_applies_to_2001_04398", True)), err, proof_md, readme_md)),
+        ("T27_missing_GGP_1993_citation", lambda: validate(proofs, arb_c, fss, err, proof_md.replace("hep-ph/9311350", "removed"), readme_md)),
+        ("T28_missing_2512_attribution", lambda: validate(proofs, arb_c, fss, err, proof_md.replace("already reported by", "first discovered by"), readme_md)),
     ]
     return cases
 

@@ -55,6 +55,7 @@
     "thooft_nf3_mpi_crit_scaling_with_c": "m_q^c ~ c^3 / lam^2 => m_pi^c ~ c^{3/2} / lam",
     "thooft_nf3_phi_1st": "c_p/(3*lam_p)",
     "thooft_nf3_phi_cep": "c_p/(6*lam_p)",
+    "thooft_nf3_prior_reference": "Gavin, Gocksch & Pisarski (1993), arXiv:hep-ph/9311350, Phys. Rev. D 49, R3079 (1994), Sec. II",
     "wick_contractions_verified_Nf": [
       2,
       3

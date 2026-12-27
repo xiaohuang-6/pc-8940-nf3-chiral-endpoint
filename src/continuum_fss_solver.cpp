@@ -792,7 +792,9 @@ void write_staggered_module(std::ostream& os) {
     run_global("global_mui0_2512_upd", kStag25Mu0);
     run_global("global_mui027_2512", kStag25MuI);
 
-    // 3. Explicit mu_i cutoff-mixing inversion test: am_c(mu_i=0.27 pi T) - am_c(mu_i=0)
+    // 3. Matched-point significance estimates for mu_i cutoff/density mixing: am_c(mu_i=0.27 pi T) - am_c(mu_i=0)
+    //    (Reversal between Nt=4 and Nt=6,8 is already reported by arXiv:2512.15418 results.tex L92-98.)
+    os << "    \"mui_cutoff_inversion_note\": \"Sign reversal between Nt=4 and Nt=6,8 is already reported by arXiv:2512.15418 (results.tex L92-98) as mixing of cutoff and finite-density effects; this array adds matched-point z-score significance estimates only.\",\n";
     os << "    \"mui_cutoff_inversion\": [\n";
     std::vector<std::pair<double, int>> pairs = {
         {4.0, 4}, {5.0, 4}, {6.0, 4},
@@ -859,7 +861,7 @@ void write_fss_module(std::ostream& os) {
 
     // 2. Deterministic Monte Carlo crossing-bias benchmark matching Wilson-clover N_t=12
     //    True params from 2001.04398 tab:CEP: beta_E=1.8105, A=0.41, B=-7.4, K_E=-1.3964
-    const double betaE = 1.8105, A_true = 0.41, B_true = -7.4;
+    const double betaE = 1.8105, betaE_se = 0.0040, A_true = 0.41, B_true = -7.4;
     std::vector<int> ns_list = {16, 20, 24, 28, 32};
     std::vector<double> dbs = {-0.008, -0.004, 0.0, 0.004, 0.008};
     // Build exact analytical pairwise crossing (B omitted) for (N_s=24, 32):
@@ -927,9 +929,15 @@ void write_fss_module(std::ostream& os) {
     mean_db_wB /= ok_wB;   rms_db_wB = std::sqrt(rms_db_wB / ok_wB);
 
     os << "    \"crossing_bias_Nt12_B_minus7p4\": {\n";
+    os << "      \"source_betaE_se\": " << fmt(betaE_se) << ",\n";
+    os << "      \"source_retains_B_on_Ns_24_28_32\": true,\n";
+    os << "      \"omit_B_bias_applies_to_2001_04398\": false,\n";
     os << "      \"exact_pair_16_24_dbeta\": " << fmt(c_16_24.first - betaE)
-       << ", \"exact_pair_16_24_K\": " << fmt(c_16_24.second) << ",\n";
+       << ", \"exact_pair_16_24_sigma\": " << fmt((c_16_24.first - betaE) / betaE_se)
+       << ", \"exact_pair_16_24_K\": " << fmt(c_16_24.second)
+       << ", \"exact_pair_16_24_note\": \"Diagnostic only; arXiv:2001.04398 excludes Ns=16 and retains B.\",\n";
     os << "      \"exact_pair_24_32_dbeta\": " << fmt(c_24_32.first - betaE)
+       << ", \"exact_pair_24_32_sigma\": " << fmt((c_24_32.first - betaE) / betaE_se)
        << ", \"exact_pair_24_32_K\": " << fmt(c_24_32.second) << ",\n";
     os << "      \"mc_trials\": " << nTrials << ",\n";
     os << "      \"omit_B_mean_bias_betaE\": " << fmt(mean_db_noB)
@@ -1031,7 +1039,7 @@ void write_cross_action_table(std::ostream& os) {
         "{\"action\": \"Wilson-clover (Iwasaki)\", \"Nt\": \"8,10\", \"source\": \"1706.01178\", \"kind\": \"upper_bound_superseded\", \"mpi_c_MeV\": \"<170\", \"TE_MeV\": \"~134\", \"note\": \"Modified kurtosis fit with B correction\"}",
         "{\"action\": \"Wilson-clover (Iwasaki)\", \"Nt\": \"8,10,12\", \"source\": \"2001.04398\", \"kind\": \"upper_bound\", \"mpi_c_MeV\": \"<=110\", \"TE_MeV\": \"134(3)\", \"note\": \"m_PS,E/T_E <= 0.93; B=-7.4(2.3) at Nt=12\"}",
         "{\"action\": \"Standard staggered (tricritical)\", \"Nt\": \"4,6,8\", \"source\": \"2107.12739\", \"kind\": \"tricritical_zero\", \"mpi_c_MeV\": \"0 (conditional)\", \"TE_MeV\": null, \"note\": \"Nf_tric(Nt=4)=1.719(24), Nf_tric(Nt=6)=2.23(8); ansatz assumes m_c=0 at finite Nt\"}",
-        "{\"action\": \"Standard staggered (mu_i=0.27 pi T)\", \"Nt\": \"4,6,8\", \"source\": \"2512.15418\", \"kind\": \"tricritical_zero\", \"mpi_c_MeV\": \"0 (conditional)\", \"TE_MeV\": null, \"note\": \"Nf_tric: 1.54(15), 2.61(17), 3.2(5); ansatz assumes m_c=0 at finite Nt; cutoff inversion Nt=4 vs 6,8\"}",
+        "{\"action\": \"Standard staggered (mu_i=0.27 pi T)\", \"Nt\": \"4,6,8\", \"source\": \"2512.15418\", \"kind\": \"tricritical_zero\", \"mpi_c_MeV\": \"0 (conditional)\", \"TE_MeV\": null, \"note\": \"Nf_tric: 1.54(15), 2.61(17), 3.2(5); ansatz assumes m_c=0 at finite Nt; cutoff/density mixing reported in 2512.15418\"}",
         "{\"action\": \"Mobius DWF (fixed a=0.1361 fm)\", \"Nt\": \"6,8,12\", \"source\": \"2606.28086\", \"kind\": \"fixed_a_crossover\", \"mpi_c_MeV\": \"<=137 (m_q<=3.7 MeV MSbar 2 GeV)\", \"TE_MeV\": \"121(2) [at Nt=12]\", \"note\": \"Fixed-a T scan, not continuum limit; Ns>=64 needed\"}",
         "{\"action\": \"FRG quark-meson (continuum model)\", \"Nt\": \"cont\", \"source\": \"1712.07961 / 2401.06130\", \"kind\": \"model\", \"mpi_c_MeV\": \"~17 (MFT: 86-150)\", \"TE_MeV\": null, \"note\": \"Meson fluctuations suppress m_pi^c by 5-9x vs MFT\"}",
         "{\"action\": \"SI-CJT linear sigma model\", \"Nt\": \"cont\", \"source\": \"2508.02257\", \"kind\": \"model\", \"mpi_c_MeV\": \"~52.4\", \"TE_MeV\": \"~51.7\", \"note\": \"m_s^tri/m_s^phys = 0.175; preserves NG theorem & WTIs\"}"

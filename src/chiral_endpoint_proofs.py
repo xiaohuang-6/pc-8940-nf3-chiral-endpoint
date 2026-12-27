@@ -10,7 +10,8 @@ Four theorem groups:
              GMOR conversion (a m_pi^c)^{4/5} ~ (aT - aT_tric), and Roberge-Weiss evenness of m_c(mu).
   Theorem 3: Pisarski-Wilczek U(N_f)_L x U(N_f)_R one-loop d = 4 - epsilon RG beta functions
              derived from explicit complex N_f x N_f matrix Wick contractions (critical N_f* = sqrt(3)),
-             plus N_f = 3 cubic 't Hooft determinant unconditional first-order instability & m_pi^c ~ |c|.
+             plus symbolic verification of the N_f = 3 cubic 't Hooft determinant critical endpoint scaling
+             (Gavin, Gocksch & Pisarski 1993, arXiv:hep-ph/9311350; m_q^c ~ c^3/lam^2 => m_pi^c ~ c^{3/2}/lam).
   Theorem 4: Exact structural & power-counting audit of Fejos (2022, arXiv:2201.07909) d=3 FRG
              U(3)xU(3) beta functions, including independent O(18) (g_2=a=b=0) fixed-point check.
 """
@@ -459,6 +460,7 @@ def theorem_3_pisarski_wilczek_and_thooft():
         "thooft_nf3_m2_cep": str(m2_ce),
         "thooft_nf3_h_cep": str(h_ce),
         "thooft_nf3_mpi_crit_scaling_with_c": "m_q^c ~ c^3 / lam^2 => m_pi^c ~ c^{3/2} / lam",
+        "thooft_nf3_prior_reference": "Gavin, Gocksch & Pisarski (1993), arXiv:hep-ph/9311350, Phys. Rev. D 49, R3079 (1994), Sec. II",
     }
 
 

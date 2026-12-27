@@ -26,14 +26,16 @@ def main():
         raise SystemExit("ERR: bad problem id")
     errata = data.get("errata", [])
     oks = data.get("verified_consistent_audits", [])
-    if not errata or len(errata) != 14:
-        raise SystemExit(f"ERR: expected 14 errata, got {len(errata)}")
+    if not errata or len(errata) != 13:
+        raise SystemExit(f"ERR: expected 13 errata, got {len(errata)}")
     seen = set()
     sev_counts = {"major": 0, "moderate": 0, "minor": 0}
     for e in errata:
         missing = REQUIRED_ERR_KEYS - set(e.keys())
         if missing:
             raise SystemExit(f"ERR: {e.get('id')} missing {missing}")
+        if e["id"] == "E9":
+            raise SystemExit("ERR: E9 was removed in revision 2 (caveat, not erratum)")
         if e["id"] in seen:
             raise SystemExit(f"ERR: duplicate id {e['id']}")
         seen.add(e["id"])

@@ -1,6 +1,6 @@
 {
   "problem": "PC-008940",
-  "audit_note": "All findings were verified verbatim against opened open-access arXiv e-print LaTeX/ancillary sources. No arXiv tarballs or .tex files are redistributed.",
+  "audit_note": "All 13 active findings (E1-E8, E10-E14) were verified verbatim against opened open-access arXiv e-print LaTeX/ancillary sources. Entry E9 (2001.04398 B=-7.4 magnitude) was removed in Revision 2 because it records a large finite-volume correction caveat rather than a misprint or misstatement in the source (arXiv:2001.04398 explicitly retains B on N_s=24,28,32 and excludes N_s=16). No arXiv tarballs or .tex files are redistributed.",
   "errata": [
     {
       "id": "E1",
@@ -83,16 +83,6 @@
       "correction": "Parameter uncertainties are rescaled downward by sqrt(chi2/dof) = 0.2404 (default gnuplot convention), shrinking covariance-matrix errors by 4.16x: exact WLS covariance errors are F_2 = -0.749(32) and F_3 = 6.81(17)."
     },
     {
-      "id": "E9",
-      "severity": "moderate",
-      "arxiv": "2001.04398",
-      "file": "cepnf3_NT12.tex",
-      "line": 476,
-      "category": "asymptotic_correction_breakdown",
-      "verbatim_excerpt": "N_t=12: B = -7.4(2.3), chi2/dof = 1.20",
-      "correction": "At the minimum fitted volume N_s = 24, |B| N_s^{y_t - y_h} = 7.4 * 24^{-0.8946} = 0.431 (43.1% multiplicative correction to K), indicating asymptotic breakdown of the leading correction ansatz (requiring N_s >= 122 for <=10% correction if B=-7.4 holds)."
-    },
-    {
       "id": "E10",
       "severity": "minor",
       "arxiv": "1701.03548",
@@ -173,6 +163,12 @@
       "id": "OK6",
       "arxiv": "2609.21907",
       "summary": "Ding (2026) review accurately reports Wilson-clover upper bounds (170, 110 MeV), HISQ N_t=6,8 (<=50, <80 MeV), MDWF (3.5-3.7 MeV MSbar 2 GeV), and Endrodi 2007 (2+1f trajectory caveat)."
+    }
+  ],
+  "removed_in_revision_2": [
+    {
+      "id": "E9",
+      "reason": "Records no misprint or misstatement in arXiv:2001.04398; retained strictly as a finite-volume correction caveat in proof.md Section 4.3 (the source keeps the B term on N_s = 24, 28, 32 and excludes N_s = 16)."
     }
   ]
 }
