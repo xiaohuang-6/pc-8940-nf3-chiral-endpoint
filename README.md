@@ -17,8 +17,8 @@ No synthetic toy-script audit is performed, and no third-party arXiv tarballs or
    - Exact reproductions and consistency audits of `1411.7461`, `2001.04398` (`tab:lattice`, `tab:continuum`, `wilson.dat`, and $|B| N_s^{y_t - y_h} = 0.431$ at $N_t = 12, N_s = 24$), `0808.1096` curvature conversion, `2107.12739`, `2512.15418` gnuplot downward error rescaling ($4.16\times$), `2606.28086` GMOR $\overline{\mathrm{MS}}(2\,\mathrm{GeV})$ calibration ($B_0^{\rm eff} \approx 2532\,\mathrm{MeV}$), and `2201.07909` Table I Row 4 Newton check ($22.6\times$ closer after fixing `E1`+`E2`).
 
 3. **Zero-Dependency ISO C++17 Multi-Action Continuum/FSS Engine (`src/continuum_fss_solver.cpp` -> `data/continuum_fss_results.json`):**
-   - Apples-to-apples Wilson-clover `wilson.dat` BIC comparison ($N_t = 8\text{--}12$: tricritical `H0_tric_LO` weight `81.0%`, $N_t^{\rm tric} = 24.56$, vs `H1_cont_Oa2` weight `0.15%`) and constrained $a_0 \ge 0$ Bayesian upper bounds convolved with $1/\sqrt{t_0} = 1.347(30)\,\mathrm{GeV}$.
-   - Standard staggered `2107.12739` / `2512.15418` fixed-$N_f$ and global $(N_f, aT)$ model comparisons, $d=3$ log-correction sensitivity, and $N_t = 4 \to 6, 8$ imaginary-$\mu$ sign inversion ($+3.1$ to $+4.0\sigma$ wider at $N_t = 4$; $-0.4$ to $-18.1\sigma$ narrower at $N_t = 6, 8$).
+   - Complete Wilson-clover `wilson.dat` BIC comparison across all 5 $N_t = 8\text{--}12$ and all 7 $N_t = 6\text{--}12$ models (inconclusive between $m_c = 0$ and small positive $m_c$: `H0_tric_LO` has weight `0.810` on $N_t = 8\text{--}12$ but fails on $N_t = 6\text{--}12$ with $\chi^2 = 27.708 / 2\,\mathrm{dof}$, weight $1.13\times 10^{-6}$; `H1_cont_Oa1` gives $m/T = 0.021(98)$ on $N_t = 8\text{--}12$). Negative-intercept truncated-at-zero 95% upper bounds from the initial release are **withdrawn** as model-failure artifacts (`physical_m95_MeV: null`).
+   - Standard staggered `2107.12739` / `2512.15418` fixed-$N_f$ and global $(N_f, aT)$ model comparisons (all global polynomial and tricritical surfaces strongly rejected, $\chi^2/\mathrm{dof} = 3.32\text{--}211.2$, so `poly_6p` slopes are not evidence of finite-$N_t$ termination), $d=3$ log-correction sensitivity, and $N_t = 4 \to 6, 8$ imaginary-$\mu$ sign change (`+3.08` to `+3.98` $\sigma$ at $N_t = 4$; `-0.41` to `-18.08` $\sigma$ at $N_t = 6, 8$, 6 of 8 exceeding $2\sigma$).
    - Finite-volume 3D Ising kurtosis crossing-bias simulator (`B = -7.4` at $N_t = 12$ yields $-0.00974$ bias in $\beta_E$, $8.5\times$ larger RMS than retaining $B$) and MDWF susceptibility scaling power benchmark.
    - 14-row cross-action synthesis table spanning standard/p4/stout/HISQ staggered, Wilson-clover, Möbius DWF, FRG, and SI-CJT LSM.
 
@@ -31,7 +31,7 @@ No synthetic toy-script audit is performed, and no third-party arXiv tarballs or
 ./verify.sh
 ```
 
-Verifies `ERRATA_LEDGER_VALIDATED=14/14`, schema/quantitative invariants, `PYC_COUNT=0`, `LEAK_HITS=0`, full C++17 rebuild and byte-identical replay (`CPP_REPLAY_BYTE_IDENTICAL=OK`), and `TAMPER_TESTS_REJECTED=18/18`.
+Verifies `ERRATA_LEDGER_VALIDATED=14/14`, schema/quantitative invariants (including withdrawn-bound and rejected-fit guards), `PYC_COUNT=0`, `LEAK_HITS=0`, full C++17 rebuild and byte-identical replay (`CPP_REPLAY_BYTE_IDENTICAL=OK`), and `TAMPER_TESTS_REJECTED=24/24`.
 
 ## Licensing
 

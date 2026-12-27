@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schema/invariant validator (--validate-only) and 18 adversarial tamper tests for PC-008940."""
+"""Schema/invariant validator (--validate-only) and 24 adversarial tamper tests for PC-008940."""
 import copy
 import json
 import math
@@ -19,10 +19,14 @@ def load_all():
         fss = json.load(f)
     with open(os.path.join(DATA, "errata_ledger.json"), encoding="utf-8") as f:
         err = json.load(f)
-    return proofs, arb_c, fss, err
+    with open(os.path.join(ROOT, "proof.md"), encoding="utf-8") as f:
+        proof_md = f.read()
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+        readme_md = f.read()
+    return proofs, arb_c, fss, err, proof_md, readme_md
 
 
-def validate(proofs, arb_c, fss, err):
+def validate(proofs, arb_c, fss, err, proof_md, readme_md):
     assert proofs["problem"] == "PC-008940"
     assert proofs["theorem_1_ising_binder_mixing"]["hyperscaling_identities_verified"] is True
     assert proofs["theorem_1_ising_binder_mixing"]["bimodal_B4_min_at_half"] == 1
@@ -60,15 +64,51 @@ def validate(proofs, arb_c, fss, err):
     assert 0.98 < arb_c["mdwf_gmor_2606_28086"]["ratio_B0_Nt6_over_Nt12"] < 1.01
 
     assert fss["problem"] == "PC-008940"
+    bayes_rows = {r["model"]: r for r in fss["wilson_clover_continuum"]["sqt0_m_constrained_bayes"]}
+    assert len(bayes_rows) == 9
+    for name, r in bayes_rows.items():
+        if r["a0_z_score"] < -2.0:
+            assert r["valid_bound"] is False, f"{name} must not be marked valid_bound"
+            assert r["withdrawn_bound_artifact"] is True, f"{name} must be marked withdrawn_bound_artifact"
+            assert r["physical_m95_MeV"] is None, f"{name} must have null physical_m95_MeV"
+            assert r["status"].startswith("withdrawn_negative_intercept"), f"{name} bad status"
+        if r["dof"] > 0 and r["chi2_per_dof"] > 3.0:
+            assert r["valid_bound"] is False, f"{name} poor fit must not be marked valid_bound"
+            assert r["physical_m95_MeV"] is None, f"{name} poor fit must have null physical_m95_MeV"
+    for wname in ("O_a1_Nt6_12", "O_a1_Nt8_12", "O_a1a2_Nt6_12"):
+        assert bayes_rows[wname]["a0_z_score"] < -7.0
+        assert bayes_rows[wname]["valid_bound"] is False
+        assert bayes_rows[wname]["physical_m95_MeV"] is None
+    assert bayes_rows["O_a1_Nt6_12"]["chi2"] > 35.0
+    assert bayes_rows["O_a2_Nt10_12"]["status"] == "dof0_untested_positive_interp"
+    assert bayes_rows["O_a2_Nt10_12"]["physical_m95_MeV"] is None
+    assert 120.0 < bayes_rows["O_a2_Nt10_12"]["conditional_dof0_m95_MeV"] < 130.0
+
+    a2a_612 = {r["model"]: r for r in fss["wilson_clover_continuum"]["apples_to_apples_am_ps"]["Nt6_12"]}
     a2a_812 = {r["model"]: r for r in fss["wilson_clover_continuum"]["apples_to_apples_am_ps"]["Nt8_12"]}
-    assert a2a_812["H0_tric_LO"]["bic_weight"] > 0.75
+    assert len(a2a_612) == 7
+    assert len(a2a_812) == 5
+    assert a2a_612["H0_tric_LO"]["chi2"] > 27.0
+    assert a2a_612["H0_tric_LO"]["dof"] == 2
+    assert a2a_612["H0_tric_LO"]["bic_weight"] < 1e-5
+    assert a2a_612["H0_tric_LO"]["model_rejected"] is True
+    assert 0.80 < a2a_812["H0_tric_LO"]["bic_weight"] < 0.82
     assert a2a_812["H1_cont_Oa2"]["bic_weight"] < 0.01
+    assert 0.0 < a2a_812["H1_cont_Oa1"]["m_over_T_cont"] < 0.05
+    assert 0.09 < a2a_812["H1_cont_Oa1"]["p0_se"] < 0.11
+
     inv = fss["staggered_tricritical"]["mui_cutoff_inversion"]
     assert len(inv) == 11
     assert all(r["diff"] > 0 for r in inv if r["Nt"] == 4)
     assert all(r["diff"] < 0 for r in inv if r["Nt"] in (6, 8))
+    for gkey in ("global_mui0_2107", "global_mui0_2512_upd", "global_mui027_2512"):
+        g = fss["staggered_tricritical"][gkey]
+        for mkey in ("poly_6p", "tric_6p", "tric_5p"):
+            assert g[mkey]["chi2_per_dof"] > 3.0, f"{gkey}.{mkey} expected chi2/dof > 3"
+            assert g[mkey]["strongly_rejected"] is True, f"{gkey}.{mkey} must be strongly_rejected"
     assert fss["staggered_tricritical"]["global_mui0_2107"]["poly_6p"]["physical_pos_slope_Nf3"] is False
     assert fss["staggered_tricritical"]["global_mui0_2512_upd"]["poly_6p"]["physical_pos_slope_Nf3"] is False
+
     cb = fss["fss_binder_diagnostics"]["crossing_bias_Nt12_B_minus7p4"]
     assert abs(cb["omit_B_mean_bias_betaE"]) > 0.008
     assert cb["omit_B_rms_betaE"] > 5.0 * cb["include_B_rms_betaE"]
@@ -81,43 +121,66 @@ def validate(proofs, arb_c, fss, err):
     assert len(err["verified_consistent_audits"]) == 6
     assert sum(1 for e in err["errata"] if e["severity"] == "major") == 3
 
+    # Documentation regression guards (Rev. 1, comment 8117158904)
+    for tok in ("27.708", "838.137", "91.102", "0.021(98)", "112.5", "236.3", "146.1"):
+        assert tok in proof_md, f"proof.md missing required audit token {tok}"
+    for forbidden in (
+        "favor vanishing $m_c$",
+        "favor vanishing m_c",
+        "confirming finite-$N_t$ termination",
+        "confirm termination of the first-order region",
+        "yield 95% credible upper bounds of $1.99",
+        "95% upper bounds give $4.7",
+        "1.99\\,\\mathrm{MeV}",
+        "4.67\\,\\mathrm{MeV}",
+        "16.85\\,\\mathrm{MeV}",
+    ):
+        assert forbidden not in proof_md, f"proof.md contains withdrawn overclaim: {forbidden}"
+        assert forbidden not in readme_md, f"README.md contains withdrawn overclaim: {forbidden}"
 
-def tamper_cases(proofs, arb_c, fss, err):
+
+def tamper_cases(proofs, arb_c, fss, err, proof_md, readme_md):
     def mutate(obj, fn):
         c = copy.deepcopy(obj)
         fn(c)
         return c
 
     cases = [
-        ("T01_wrong_problem_id", lambda: validate(mutate(proofs, lambda d: d.__setitem__("problem", "PC-0")), arb_c, fss, err)),
-        ("T02_bimodal_B4_min_corrupt", lambda: validate(mutate(proofs, lambda d: d["theorem_1_ising_binder_mixing"].__setitem__("bimodal_B4_min_at_half", 3)), arb_c, fss, err)),
-        ("T03_tricritical_V4_18un_slip", lambda: validate(mutate(proofs, lambda d: d["theorem_2_tricritical_phi6"].__setitem__("V4_at_critical_endpoint", "18*u_n")), arb_c, fss, err)),
-        ("T04_PW_Nf_star_wrong", lambda: validate(mutate(proofs, lambda d: d["theorem_3_pisarski_wilczek_thooft"].__setitem__("nf_star_positive_roots", [2.5])), arb_c, fss, err)),
-        ("T05_PW_disc_Nf3_sign_flip", lambda: validate(mutate(proofs, lambda d: d["theorem_3_pisarski_wilczek_thooft"].__setitem__("disc_at_Nf3", 27648.0)), arb_c, fss, err)),
-        ("T06_fejos_O18_match_false", lambda: validate(mutate(proofs, lambda d: d["theorem_4_fejos_2201_audit"].__setitem__("O18_Wetterich_d3_exact_match", False)), arb_c, fss, err)),
-        ("T07_fejos_cL_wrong", lambda: validate(mutate(proofs, lambda d: d["theorem_4_fejos_2201_audit"].__setitem__("c_L_Litim_d3", "1/(3*pi**2)")), arb_c, fss, err)),
-        ("T08_arb_precision_downgrade", lambda: validate(proofs, mutate(arb_c, lambda d: d.__setitem__("precision_dps", 16)), fss, err)),
-        ("T09_KE_typo_masked", lambda: validate(proofs, mutate(arb_c, lambda d: d["ising_1004_4486"]["K_E_exact"].__setitem__("float", -1.369)), fss, err)),
-        ("T10_one_minus_inv_delta_slip", lambda: validate(proofs, mutate(arb_c, lambda d: d["ising_1004_4486"]["one_minus_inv_delta"].__setitem__("float", 0.80585)), fss, err)),
-        ("T11_wilson_B_corr_understated", lambda: validate(proofs, mutate(arb_c, lambda d: d["wilson_1411_2001"]["2001_04398_B_correction_severity"][-1].__setitem__("abs_B_Ns_corr", 0.05)), fss, err)),
-        ("T12_fejos_repaired_worse", lambda: validate(proofs, mutate(arb_c, lambda d: d["fejos_2201_07909"]["repaired_g2_sq"].__setitem__("max_diff_from_pub_5", 0.01)), fss, err)),
-        ("T13_fejos_newton_unconverged", lambda: validate(proofs, mutate(arb_c, lambda d: d["fejos_2201_07909"]["repaired_g2_sq"].__setitem__("newton_res9_norm", 1e-4)), fss, err)),
-        ("T14_wilson_BIC_winner_flipped", lambda: validate(proofs, arb_c, mutate(fss, lambda d: [r.__setitem__("bic_weight", 0.1) for r in d["wilson_clover_continuum"]["apples_to_apples_am_ps"]["Nt8_12"] if r["model"] == "H0_tric_LO"]), err)),
-        ("T15_mui_inversion_erased", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["staggered_tricritical"]["mui_cutoff_inversion"][0].__setitem__("diff", -0.001)), err)),
-        ("T16_poly_neg_slope_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["staggered_tricritical"]["global_mui0_2107"]["poly_6p"].__setitem__("physical_pos_slope_Nf3", True)), err)),
-        ("T17_crossing_bias_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["fss_binder_diagnostics"]["crossing_bias_Nt12_B_minus7p4"].__setitem__("omit_B_mean_bias_betaE", 0.0)), err)),
-        ("T18_errata_major_dropped", lambda: validate(proofs, arb_c, fss, mutate(err, lambda d: d["errata"][0].__setitem__("severity", "minor")))),
+        ("T01_wrong_problem_id", lambda: validate(mutate(proofs, lambda d: d.__setitem__("problem", "PC-0")), arb_c, fss, err, proof_md, readme_md)),
+        ("T02_bimodal_B4_min_corrupt", lambda: validate(mutate(proofs, lambda d: d["theorem_1_ising_binder_mixing"].__setitem__("bimodal_B4_min_at_half", 3)), arb_c, fss, err, proof_md, readme_md)),
+        ("T03_tricritical_V4_18un_slip", lambda: validate(mutate(proofs, lambda d: d["theorem_2_tricritical_phi6"].__setitem__("V4_at_critical_endpoint", "18*u_n")), arb_c, fss, err, proof_md, readme_md)),
+        ("T04_PW_Nf_star_wrong", lambda: validate(mutate(proofs, lambda d: d["theorem_3_pisarski_wilczek_thooft"].__setitem__("nf_star_positive_roots", [2.5])), arb_c, fss, err, proof_md, readme_md)),
+        ("T05_PW_disc_Nf3_sign_flip", lambda: validate(mutate(proofs, lambda d: d["theorem_3_pisarski_wilczek_thooft"].__setitem__("disc_at_Nf3", 27648.0)), arb_c, fss, err, proof_md, readme_md)),
+        ("T06_fejos_O18_match_false", lambda: validate(mutate(proofs, lambda d: d["theorem_4_fejos_2201_audit"].__setitem__("O18_Wetterich_d3_exact_match", False)), arb_c, fss, err, proof_md, readme_md)),
+        ("T07_fejos_cL_wrong", lambda: validate(mutate(proofs, lambda d: d["theorem_4_fejos_2201_audit"].__setitem__("c_L_Litim_d3", "1/(3*pi**2)")), arb_c, fss, err, proof_md, readme_md)),
+        ("T08_arb_precision_downgrade", lambda: validate(proofs, mutate(arb_c, lambda d: d.__setitem__("precision_dps", 16)), fss, err, proof_md, readme_md)),
+        ("T09_KE_typo_masked", lambda: validate(proofs, mutate(arb_c, lambda d: d["ising_1004_4486"]["K_E_exact"].__setitem__("float", -1.369)), fss, err, proof_md, readme_md)),
+        ("T10_one_minus_inv_delta_slip", lambda: validate(proofs, mutate(arb_c, lambda d: d["ising_1004_4486"]["one_minus_inv_delta"].__setitem__("float", 0.80585)), fss, err, proof_md, readme_md)),
+        ("T11_wilson_B_corr_understated", lambda: validate(proofs, mutate(arb_c, lambda d: d["wilson_1411_2001"]["2001_04398_B_correction_severity"][-1].__setitem__("abs_B_Ns_corr", 0.05)), fss, err, proof_md, readme_md)),
+        ("T12_fejos_repaired_worse", lambda: validate(proofs, mutate(arb_c, lambda d: d["fejos_2201_07909"]["repaired_g2_sq"].__setitem__("max_diff_from_pub_5", 0.01)), fss, err, proof_md, readme_md)),
+        ("T13_fejos_newton_unconverged", lambda: validate(proofs, mutate(arb_c, lambda d: d["fejos_2201_07909"]["repaired_g2_sq"].__setitem__("newton_res9_norm", 1e-4)), fss, err, proof_md, readme_md)),
+        ("T14_wilson_BIC_winner_flipped", lambda: validate(proofs, arb_c, mutate(fss, lambda d: [r.__setitem__("bic_weight", 0.1) for r in d["wilson_clover_continuum"]["apples_to_apples_am_ps"]["Nt8_12"] if r["model"] == "H0_tric_LO"]), err, proof_md, readme_md)),
+        ("T15_mui_inversion_erased", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["staggered_tricritical"]["mui_cutoff_inversion"][0].__setitem__("diff", -0.001)), err, proof_md, readme_md)),
+        ("T16_poly_neg_slope_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["staggered_tricritical"]["global_mui0_2107"]["poly_6p"].__setitem__("physical_pos_slope_Nf3", True)), err, proof_md, readme_md)),
+        ("T17_crossing_bias_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["fss_binder_diagnostics"]["crossing_bias_Nt12_B_minus7p4"].__setitem__("omit_B_mean_bias_betaE", 0.0)), err, proof_md, readme_md)),
+        ("T18_errata_major_dropped", lambda: validate(proofs, arb_c, fss, mutate(err, lambda d: d["errata"][0].__setitem__("severity", "minor")), proof_md, readme_md)),
+        ("T19_withdrawn_bound_reinstated", lambda: validate(proofs, arb_c, mutate(fss, lambda d: [r.update({"valid_bound": True, "physical_m95_MeV": 4.67}) for r in d["wilson_clover_continuum"]["sqt0_m_constrained_bayes"] if r["model"] == "O_a1_Nt8_12"]), err, proof_md, readme_md)),
+        ("T20_bad_tric_LO_Nt6_12_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: [r.__setitem__("bic_weight", 0.5) for r in d["wilson_clover_continuum"]["apples_to_apples_am_ps"]["Nt6_12"] if r["model"] == "H0_tric_LO"]), err, proof_md, readme_md)),
+        ("T21_global_poly_2107_rej_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["staggered_tricritical"]["global_mui0_2107"]["poly_6p"].__setitem__("strongly_rejected", False)), err, proof_md, readme_md)),
+        ("T22_global_poly_2512_rej_hidden", lambda: validate(proofs, arb_c, mutate(fss, lambda d: d["staggered_tricritical"]["global_mui0_2512_upd"]["poly_6p"].__setitem__("strongly_rejected", False)), err, proof_md, readme_md)),
+        ("T23_proof_md_missing_Nt6_12_tric_LO", lambda: validate(proofs, arb_c, fss, err, proof_md.replace("27.708", "0.000"), readme_md)),
+        ("T24_proof_md_overclaim_reintroduced", lambda: validate(proofs, arb_c, fss, err, proof_md + "\nWilson-clover sequences favor vanishing $m_c$.\n", readme_md)),
     ]
     return cases
 
 
 def main():
-    proofs, arb_c, fss, err = load_all()
-    validate(proofs, arb_c, fss, err)
+    proofs, arb_c, fss, err, proof_md, readme_md = load_all()
+    validate(proofs, arb_c, fss, err, proof_md, readme_md)
     if "--validate-only" in sys.argv:
         print("SCHEMA_AND_INVARIANTS_VALIDATED=OK")
         return 0
-    cases = tamper_cases(proofs, arb_c, fss, err)
+    cases = tamper_cases(proofs, arb_c, fss, err, proof_md, readme_md)
     rejected = 0
     for name, fn in cases:
         try:

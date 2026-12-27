@@ -9,6 +9,6 @@ PYC_COUNT=0
 LEAK_HITS=0
 [5/6] Optional full C++17 rebuild check (if g++ available)
 CPP_REPLAY_BYTE_IDENTICAL=OK
-[6/6] Run 18 adversarial tamper tests
-TAMPER_TESTS_REJECTED=18/18
+[6/6] Run 24 adversarial tamper tests
+TAMPER_TESTS_REJECTED=24/24
 === VERIFY_STATUS=PASS ===

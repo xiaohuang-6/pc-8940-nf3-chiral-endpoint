@@ -102,8 +102,9 @@ def theorem_1_ising_binder_mixing():
         / (L1 ** (1 / nu) - L2 ** (1 / nu))
     )
     assert sp.simplify(K_cross_O1 - expected_K_shift) == 0
-    # Check sign: for L2 > L1, K_E < 0, B < 0: numerator B*K_E*(...) has B*K_E > 0,
-    # and L1^{1/nu} L2^{-rho} < L2^{1/nu} L1^{-rho}, so K_cross < K_E (biased MORE negative!).
+    # Check sign: for L2 > L1, K_E < 0, B < 0: B*K_E > 0, and both numerator
+    # (L1^{1/nu} L2^{-rho} - L2^{1/nu} L1^{-rho} < 0) and denominator (L1^{1/nu} - L2^{1/nu} < 0)
+    # are negative, so their ratio is positive and K_cross > K_E (biased upward toward K = 0).
 
     # Scaling of susceptibility peak with mixing: tau = t + s_mix * h, h = dm.
     # At pseudo-criticality t_pc ~ h^{1/(beta*delta)}, compare |t_pc| vs |B_mix * h|

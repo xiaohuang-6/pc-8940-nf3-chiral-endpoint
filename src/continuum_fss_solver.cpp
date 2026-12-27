@@ -510,20 +510,45 @@ void write_wilson_module(std::ostream& os) {
         }
         auto w = fit_wls(X, y, sy);
         auto cb = constrained_bayes_from_wls(w);
+        double a0_z = w.beta[0] / w.se[0];
+        bool neg_intercept = (a0_z < -2.0);
+        bool poor_fit = (w.dof > 0 && (w.chi2 / w.dof) > 3.0);
+        bool dof0_pos = (w.dof == 0 && !neg_intercept);
+        std::string status;
+        if (neg_intercept && poor_fit) status = "withdrawn_negative_intercept_and_poor_fit";
+        else if (neg_intercept) status = "withdrawn_negative_intercept";
+        else if (poor_fit) status = "rejected_poor_fit";
+        else if (dof0_pos) status = "dof0_untested_positive_interp";
+        else status = "valid";
         os << "      {\"model\": \"" << sp.name << "\", \"n\": " << w.n << ", \"k\": " << w.k
            << ", \"dof\": " << w.dof << ", \"chi2\": " << fmt(w.chi2)
+           << ", \"chi2_per_dof\": " << (w.dof > 0 ? fmt(w.chi2 / w.dof) : "null")
            << ", \"aicc\": " << fmt(w.aicc) << ", \"bic\": " << fmt(w.bic)
            << ", \"a0_unconstr\": " << fmt(w.beta[0]) << ", \"a0_se\": " << fmt(w.se[0])
-           << ", \"a0_med_ge0\": " << fmt(cb.a0_med_ge0) << ", \"a0_95_ge0\": " << fmt(cb.a0_95_ge0)
-           << ", \"m_95_MeV\": " << fmt(cb.m_95_MeV)
-           << ", \"P_m_le_50MeV\": " << fmt(cb.p_m_le_50MeV)
-           << ", \"P_m_le_110MeV\": " << fmt(cb.p_m_le_110MeV) << "}"
-           << (si + 1 < specs.size() ? "," : "") << "\n";
+           << ", \"a0_z_score\": " << fmt(a0_z)
+           << ", \"status\": \"" << status << "\""
+           << ", \"valid_bound\": false"
+           << ", \"withdrawn_bound_artifact\": " << (neg_intercept ? "true" : "false")
+           << ", \"physical_m95_MeV\": null";
+        if (dof0_pos) {
+            os << ", \"conditional_dof0_m95_MeV\": " << fmt(cb.m_95_MeV)
+               << ", \"conditional_dof0_a0_med_ge0\": " << fmt(cb.a0_med_ge0)
+               << ", \"conditional_dof0_a0_95_ge0\": " << fmt(cb.a0_95_ge0)
+               << ", \"conditional_dof0_P_m_le_50MeV\": " << fmt(cb.p_m_le_50MeV)
+               << ", \"conditional_dof0_P_m_le_110MeV\": " << fmt(cb.p_m_le_110MeV);
+        } else {
+            os << ", \"diagnostic_truncated_at_zero_a0_med_ge0\": " << fmt(cb.a0_med_ge0)
+               << ", \"diagnostic_truncated_at_zero_a0_95_ge0\": " << fmt(cb.a0_95_ge0)
+               << ", \"diagnostic_truncated_at_zero_m95_MeV\": " << fmt(cb.m_95_MeV)
+               << ", \"diagnostic_truncated_at_zero_P_m_le_50MeV\": " << fmt(cb.p_m_le_50MeV)
+               << ", \"diagnostic_truncated_at_zero_P_m_le_110MeV\": " << fmt(cb.p_m_le_110MeV);
+        }
+        os << "}" << (si + 1 < specs.size() ? "," : "") << "\n";
     }
     os << "    ],\n";
 
     // 2. Apples-to-apples likelihood comparison on wilson.dat a*m_PS,E (Nt=6..12 and Nt=8..12)
-    //    Comparing H1 (m_c > 0) vs H0 (tricritical m_c = 0, finite N_t^tric) vs power-law!
+    //    Neutral comparison of H1 (m_c > 0) vs H0 (tricritical m_c = 0, finite N_t^tric) vs power-law.
     os << "    \"apples_to_apples_am_ps\": {\n";
     for (int ri = 0; ri < 2; ++ri) {
         int nt_min = (ri == 0) ? 6 : 8;
@@ -606,9 +631,13 @@ void write_wilson_module(std::ostream& os) {
         for (size_t mi = 0; mi < ms.size(); ++mi) {
             const auto& m = ms[mi];
             double wbic = m.w.ok ? std::exp(-0.5 * (m.w.bic - min_bic)) / sum_w : 0.0;
+            bool rejected = (m.w.dof > 0 && (m.w.chi2 / m.w.dof) > 3.0);
             os << "        {\"model\": \"" << m.name << "\", \"hypothesis\": \"" << m.hyp
                << "\", \"n\": " << m.w.n << ", \"k\": " << m.w.k << ", \"dof\": " << m.w.dof
-               << ", \"chi2\": " << fmt(m.w.chi2) << ", \"bic\": " << fmt(m.w.bic)
+               << ", \"chi2\": " << fmt(m.w.chi2)
+               << ", \"chi2_per_dof\": " << (m.w.dof > 0 ? fmt(m.w.chi2 / m.w.dof) : "null")
+               << ", \"model_rejected\": " << (rejected ? "true" : "false")
+               << ", \"bic\": " << fmt(m.w.bic)
                << ", \"bic_weight\": " << fmt(wbic)
                << ", \"" << m.extra_name << "\": " << fmt(m.extra)
                << ", \"p0\": " << fmt(m.w.beta[0]) << ", \"p0_se\": " << fmt(m.w.se[0]) << "}"
@@ -728,21 +757,34 @@ void write_staggered_module(std::ostream& os) {
         };
         auto wTric5 = fit_nl_wls(fTric5, y, sy, {0.145, -0.022, 2.2, 0.15, 2.0}, 400);
 
+        double poly_c2dof = wPoly.chi2 / wPoly.dof;
+        double tric6_c2dof = wTric.chi2 / wTric.dof;
+        double tric5_c2dof = wTric5.chi2 / wTric5.dof;
+        bool poly_rej = (poly_c2dof > 2.5);
+        bool tric6_rej = (tric6_c2dof > 2.5);
+        bool tric5_rej = (tric5_c2dof > 2.5);
         os << "    \"" << tag << "\": {\n";
         os << "      \"n\": " << y.size() << ",\n";
         os << "      \"poly_6p\": {\"chi2\": " << fmt(wPoly.chi2) << ", \"dof\": " << wPoly.dof
+           << ", \"chi2_per_dof\": " << fmt(poly_c2dof)
+           << ", \"strongly_rejected\": " << (poly_rej ? "true" : "false")
            << ", \"aicc\": " << fmt(wPoly.aicc) << ", \"bic\": " << fmt(wPoly.bic)
            << ", \"f0_slope_Nf3\": " << fmt(wPoly.beta[0]) << ", \"f0_se\": " << fmt(wPoly.se[0])
            << ", \"physical_pos_slope_Nf3\": " << (wPoly.beta[0] > 0.0 ? "true" : "false") << "},\n";
         os << "      \"tric_6p\": {\"chi2\": " << fmt(wTric.chi2) << ", \"dof\": " << wTric.dof
+           << ", \"chi2_per_dof\": " << fmt(tric6_c2dof)
+           << ", \"strongly_rejected\": " << (tric6_rej ? "true" : "false")
            << ", \"aicc\": " << fmt(wTric.aicc) << ", \"bic\": " << fmt(wTric.bic)
            << ", \"aT_tric_Nf3\": " << fmt(wTric.beta[0]) << ", \"aT_tric_Nf3_se\": " << fmt(wTric.se[0])
            << ", \"Nt_tric_Nf3\": " << fmt(1.0 / wTric.beta[0]) << "},\n";
         os << "      \"tric_5p\": {\"chi2\": " << fmt(wTric5.chi2) << ", \"dof\": " << wTric5.dof
+           << ", \"chi2_per_dof\": " << fmt(tric5_c2dof)
+           << ", \"strongly_rejected\": " << (tric5_rej ? "true" : "false")
            << ", \"aicc\": " << fmt(wTric5.aicc) << ", \"bic\": " << fmt(wTric5.bic)
            << ", \"aT_tric_Nf3\": " << fmt(wTric5.beta[0]) << ", \"aT_tric_Nf3_se\": " << fmt(wTric5.se[0])
            << ", \"Nt_tric_Nf3\": " << fmt(1.0 / wTric5.beta[0]) << "},\n";
-        os << "      \"delta_bic_poly_minus_tric6\": " << fmt(wPoly.bic - wTric.bic) << "\n";
+        os << "      \"delta_bic_poly_minus_tric6\": " << fmt(wPoly.bic - wTric.bic) << ",\n";
+        os << "      \"interpretation_note\": \"All global surface models are strongly rejected (chi2/dof > 3); neither delta_bic nor f0_slope_Nf3 establishes finite-Nt termination.\"\n";
         os << "    },\n";
     };
 
@@ -988,8 +1030,8 @@ void write_cross_action_table(std::ostream& os) {
         "{\"action\": \"Wilson-clover (Iwasaki)\", \"Nt\": \"6,8\", \"source\": \"1411.7461\", \"kind\": \"cont_extrap_superseded\", \"mpi_c_MeV\": \"304(7)(14)(7)\", \"TE_MeV\": \"131(2)(1)(3)\", \"note\": \"Nt=4 excluded; superseded by Nt=10,12\"}",
         "{\"action\": \"Wilson-clover (Iwasaki)\", \"Nt\": \"8,10\", \"source\": \"1706.01178\", \"kind\": \"upper_bound_superseded\", \"mpi_c_MeV\": \"<170\", \"TE_MeV\": \"~134\", \"note\": \"Modified kurtosis fit with B correction\"}",
         "{\"action\": \"Wilson-clover (Iwasaki)\", \"Nt\": \"8,10,12\", \"source\": \"2001.04398\", \"kind\": \"upper_bound\", \"mpi_c_MeV\": \"<=110\", \"TE_MeV\": \"134(3)\", \"note\": \"m_PS,E/T_E <= 0.93; B=-7.4(2.3) at Nt=12\"}",
-        "{\"action\": \"Standard staggered (tricritical)\", \"Nt\": \"4,6,8\", \"source\": \"2107.12739\", \"kind\": \"tricritical_zero\", \"mpi_c_MeV\": \"0 (conditional)\", \"TE_MeV\": null, \"note\": \"Nf_tric(Nt=4)=1.719(24), Nf_tric(Nt=6)=2.23(8); vanishes at finite Nt\"}",
-        "{\"action\": \"Standard staggered (mu_i=0.27 pi T)\", \"Nt\": \"4,6,8\", \"source\": \"2512.15418\", \"kind\": \"tricritical_zero\", \"mpi_c_MeV\": \"0 (conditional)\", \"TE_MeV\": null, \"note\": \"Nf_tric: 1.54(15), 2.61(17), 3.2(5); cutoff inversion Nt=4 vs 6,8\"}",
+        "{\"action\": \"Standard staggered (tricritical)\", \"Nt\": \"4,6,8\", \"source\": \"2107.12739\", \"kind\": \"tricritical_zero\", \"mpi_c_MeV\": \"0 (conditional)\", \"TE_MeV\": null, \"note\": \"Nf_tric(Nt=4)=1.719(24), Nf_tric(Nt=6)=2.23(8); ansatz assumes m_c=0 at finite Nt\"}",
+        "{\"action\": \"Standard staggered (mu_i=0.27 pi T)\", \"Nt\": \"4,6,8\", \"source\": \"2512.15418\", \"kind\": \"tricritical_zero\", \"mpi_c_MeV\": \"0 (conditional)\", \"TE_MeV\": null, \"note\": \"Nf_tric: 1.54(15), 2.61(17), 3.2(5); ansatz assumes m_c=0 at finite Nt; cutoff inversion Nt=4 vs 6,8\"}",
         "{\"action\": \"Mobius DWF (fixed a=0.1361 fm)\", \"Nt\": \"6,8,12\", \"source\": \"2606.28086\", \"kind\": \"fixed_a_crossover\", \"mpi_c_MeV\": \"<=137 (m_q<=3.7 MeV MSbar 2 GeV)\", \"TE_MeV\": \"121(2) [at Nt=12]\", \"note\": \"Fixed-a T scan, not continuum limit; Ns>=64 needed\"}",
         "{\"action\": \"FRG quark-meson (continuum model)\", \"Nt\": \"cont\", \"source\": \"1712.07961 / 2401.06130\", \"kind\": \"model\", \"mpi_c_MeV\": \"~17 (MFT: 86-150)\", \"TE_MeV\": null, \"note\": \"Meson fluctuations suppress m_pi^c by 5-9x vs MFT\"}",
         "{\"action\": \"SI-CJT linear sigma model\", \"Nt\": \"cont\", \"source\": \"2508.02257\", \"kind\": \"model\", \"mpi_c_MeV\": \"~52.4\", \"TE_MeV\": \"~51.7\", \"note\": \"m_s^tri/m_s^phys = 0.175; preserves NG theorem & WTIs\"}"
